@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CueCam — Nói tự nhiên, chữ tự chạy theo giọng bạn</title>
+  <meta name="description" content="CueCam là máy nhắc chữ miễn phí chạy ngay trên điện thoại và máy tính. Nói tự nhiên, chữ tự chạy theo giọng bạn, quay video trực tiếp, không cần tài khoản.">
+  <meta name="author" content="Hoà">
+  <link rel="canonical" href="https://cuecam.giautritue.io.vn/">
+  <meta name="theme-color" content="#FAF8F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0D0F12" media="(prefers-color-scheme: dark)">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:site_name" content="CueCam">
+  <meta property="og:url" content="https://cuecam.giautritue.io.vn/">
+  <meta property="og:title" content="CueCam — Nói tự nhiên, chữ tự chạy theo giọng bạn">
+  <meta property="og:description" content="Máy nhắc chữ miễn phí chạy ngay trên điện thoại và máy tính. Nói tự nhiên, chữ tự chạy theo giọng bạn, quay video ngay trên màn hình.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CueCam — Nói tự nhiên, chữ tự chạy theo giọng bạn">
+  <meta name="twitter:description" content="Máy nhắc chữ miễn phí chạy ngay trên điện thoại và máy tính. Không cần tài khoản, không gửi dữ liệu đi đâu.">
+
+  <!-- Favicon (SVG từ biểu tượng CueCam) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230d0f12'/%3E%3Crect x='96' y='150' width='240' height='212' rx='36' fill='none' stroke='%23e9e6df' stroke-width='28'/%3E%3Cpath d='M336 220l84-48v168l-84-48z' fill='%23e9e6df'/%3E%3Crect x='138' y='206' width='156' height='22' rx='11' fill='%23ffb547'/%3E%3Crect x='138' y='252' width='110' height='22' rx='11' fill='%23e9e6df' opacity='.55'/%3E%3Crect x='138' y='298' width='132' height='22' rx='11' fill='%23e9e6df' opacity='.3'/%3E%3C/svg%3E">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Thiết lập chế độ sáng/tối trước khi vẽ giao diện để không nhấp nháy -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('cuecam-landing-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #FAF8F4;
+      --surface: #FFFFFF;
+      --surface-2: #F2EFE8;
+      --line: #E5E0D5;
+      --ink: #141619;
+      --muted: #585D66;
+      --accent: #FFB547;
+      --accent-hover: #F5A62E;
+      --accent-ink: #1B1307;
+      --accent-text: #9E5800;
+      --accent-soft: rgba(255, 181, 71, 0.16);
+      --live: #D9382E;
+      --ok: #178748;
+      --ok-soft: rgba(23, 135, 72, 0.12);
+      --header-bg: rgba(250, 248, 244, 0.88);
+      --shadow-phone: 0 28px 60px -18px rgba(20, 22, 25, 0.18);
+      --shadow-toast: 0 12px 30px rgba(20, 22, 25, 0.18);
+      --font-brand: "Lexend", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+      --font-ui: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --radius-card: 16px;
+      --radius-btn: 12px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0D0F12;
+      --surface: #15181D;
+      --surface-2: #1C2027;
+      --line: #272C35;
+      --ink: #E9E6DF;
+      --muted: #9BA1AC;
+      --accent: #FFB547;
+      --accent-hover: #FFC163;
+      --accent-ink: #1B1307;
+      --accent-text: #FFB547;
+      --accent-soft: rgba(255, 181, 71, 0.14);
+      --live: #FF5A4F;
+      --ok: #5FD08A;
+      --ok-soft: rgba(95, 208, 138, 0.14);
+      --header-bg: rgba(13, 15, 18, 0.88);
+      --shadow-phone: 0 32px 70px -16px rgba(0, 0, 0, 0.65);
+      --shadow-toast: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+      scrollbar-color: var(--line) var(--bg);
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 16.5px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-text);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 0.22em;
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ---------- Header ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--header-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: var(--font-brand);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--muted);
+      background: var(--surface-2);
+    }
+
+    html[data-theme="dark"] .icon-moon { display: none; }
+    html[data-theme="light"] .icon-sun,
+    html:not([data-theme="dark"]) .icon-sun { display: none; }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 22px;
+      border-radius: var(--radius-btn);
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.2;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      transition: transform 0.2s var(--ease-out), background-color 0.2s ease, border-color 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--muted);
+      background: var(--surface-2);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: var(--accent-ink);
+    }
+
+    .btn-sm {
+      padding: 9px 15px;
+      font-size: 0.92rem;
+      border-radius: 10px;
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* ---------- In-App Browser Banner ---------- */
+    .inapp-banner {
+      display: none;
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0;
+    }
+
+    .inapp-banner.is-visible {
+      display: block;
+    }
+
+    .inapp-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.94rem;
+    }
+
+    .inapp-msg {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+    }
+
+    .inapp-msg svg {
+      width: 20px;
+      height: 20px;
+      color: var(--accent-text);
+      flex-shrink: 0;
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      padding: 64px 0 88px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: center;
+      gap: 56px;
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 20px;
+      font-family: var(--font-brand);
+      font-size: clamp(2.3rem, 4.8vw, 3.85rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .hero-lead {
+      margin: 0 0 32px;
+      font-size: clamp(1.06rem, 1.8vw, 1.22rem);
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 52ch;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .hero-cta .btn {
+      min-height: 50px;
+      padding: 14px 24px;
+    }
+
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    .hero-facts li {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hero-facts svg {
+      width: 16px;
+      height: 16px;
+      color: var(--ok);
+      flex-shrink: 0;
+    }
+
+    /* ---------- Phone Mockup ---------- */
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 326px;
+      aspect-ratio: 9 / 17.6;
+      border-radius: 38px;
+      padding: 10px;
+      background: #1C1F25;
+      border: 1px solid #303540;
+      box-shadow: var(--shadow-phone);
+    }
+
+    .phone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 29px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 62%, rgba(255, 181, 71, 0.14), transparent 55%),
+        radial-gradient(circle at 30% 30%, rgba(95, 208, 138, 0.08), transparent 50%),
+        linear-gradient(170deg, #161A20 0%, #0E1014 55%, #171411 100%);
+      color: #F3F0EA;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    /* Camera lens notch */
+    .phone-notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 82px;
+      height: 20px;
+      border-radius: 999px;
+      background: #090A0C;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 7px;
+    }
+
+    .phone-lens {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #4C6B8A, #151C26 65%);
+      border: 1px solid #2A3444;
+    }
+
+    .phone-top {
+      position: relative;
+      z-index: 3;
+      padding: 40px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(13, 15, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #FF5A4F;
+      animation: pulse-dot 1.2s ease-in-out infinite;
+    }
+
+    .voice-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(23, 135, 72, 0.24);
+      border: 1px solid rgba(95, 208, 138, 0.35);
+      color: #8BE6AC;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .prompter-stage {
+      position: relative;
+      z-index: 2;
+      margin: 2px 12px auto;
+      padding: 16px 14px;
+      border-radius: 18px;
+      background: rgba(13, 15, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      height: 54%;
+      overflow: hidden;
+    }
+
+    /* Reading marker near top of prompter area */
+    .read-guide {
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 52px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 181, 71, 0.7), rgba(255, 181, 71, 0.12) 20%, rgba(255, 181, 71, 0.12) 80%, rgba(255, 181, 71, 0.7));
+      pointer-events: none;
+    }
+
+    .read-guide::before,
+    .read-guide::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+    }
+
+    .read-guide::before {
+      left: 0;
+      border-left: 6px solid #FFB547;
+    }
+
+    .read-guide::after {
+      right: 0;
+      border-right: 6px solid #FFB547;
+    }
+
+    .prompter-lines {
+      position: relative;
+      font-family: var(--font-brand);
+      font-size: 1.04rem;
+      line-height: 1.62;
+      font-weight: 500;
+      color: rgba(233, 230, 223, 0.88);
+      transition: transform 0.55s var(--ease-out);
+      padding-top: 18px;
+    }
+
+    .prompter-lines .w {
+      transition: color 0.18s ease;
+    }
+
+    .prompter-lines .w.spoken {
+      color: rgba(233, 230, 223, 0.36);
+    }
+
+    .prompter-lines .w.cur {
+      color: #FFB547;
+      font-weight: 700;
+    }
+
+    .prompter-fade {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46px;
+      background: linear-gradient(to bottom, transparent, rgba(13, 15, 18, 0.94));
+      pointer-events: none;
+    }
+
+    /* Subtle subject frame silhouette at lower half */
+    .viewfinder-lower {
+      position: relative;
+      z-index: 2;
+      padding: 12px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: linear-gradient(to top, rgba(9, 10, 12, 0.92), transparent);
+    }
+
+    .mic-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      color: rgba(233, 230, 223, 0.76);
+    }
+
+    .mic-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 14px;
+    }
+
+    .mic-bars i {
+      display: block;
+      width: 3px;
+      border-radius: 2px;
+      background: #5FD08A;
+      animation: mic-wave 0.9s ease-in-out infinite;
+    }
+
+    .mic-bars i:nth-child(1) { height: 5px; animation-delay: 0s; }
+    .mic-bars i:nth-child(2) { height: 11px; animation-delay: 0.15s; }
+    .mic-bars i:nth-child(3) { height: 14px; animation-delay: 0.3s; }
+    .mic-bars i:nth-child(4) { height: 8px; animation-delay: 0.45s; }
+    .mic-bars i:nth-child(5) { height: 12px; animation-delay: 0.2s; }
+
+    .cam-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+
+    .cam-mini-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #F3F0EA;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .cam-mini-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .cam-shutter {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 3px solid #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cam-shutter-core {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: #FF5A4F;
+    }
+
+    /* ---------- Sections ---------- */
+    section.section {
+      padding: 84px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-head {
+      max-width: 62ch;
+      margin-bottom: 44px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 12px;
+      font-family: var(--font-brand);
+      font-size: clamp(1.7rem, 3.2vw, 2.45rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    /* ---------- Features Grid ---------- */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 28px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.25s ease, transform 0.25s var(--ease-out);
+    }
+
+    .feature-card:hover {
+      border-color: var(--muted);
+      transform: translateY(-2px);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-icon svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .feature-card h3 {
+      margin: 0;
+      font-family: var(--font-brand);
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .feature-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+
+    /* ---------- 3 Steps ---------- */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 30px 26px;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-family: var(--font-brand);
+      font-weight: 700;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-text);
+      margin-bottom: 18px;
+    }
+
+    .step-card h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-brand);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .step-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.97rem;
+    }
+
+    /* ---------- Install & Device Detection ---------- */
+    .install-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .tab-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+
+    .device-badge {
+      display: none;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .tab-btn.is-detected .device-badge {
+      display: inline-block;
+    }
+
+    .install-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 32px;
+    }
+
+    .install-panel.is-active {
+      display: block;
+    }
+
+    .install-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .install-panel h3 {
+      margin: 0 0 14px;
+      font-family: var(--font-brand);
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+
+    .install-list {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 10px;
+      color: var(--ink);
+    }
+
+    .install-list li::marker {
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .install-alt {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px;
+    }
+
+    .install-alt h4 {
+      margin: 0 0 8px;
+      font-family: var(--font-brand);
+      font-size: 1.02rem;
+      font-weight: 600;
+    }
+
+    .install-alt p {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .install-alt p:last-child {
+      margin-bottom: 0;
+    }
+
+    .inapp-helper {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 22px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .inapp-helper.is-highlighted {
+      border-color: var(--accent-text);
+      background: var(--accent-soft);
+    }
+
+    .inapp-helper-text {
+      max-width: 62ch;
+    }
+
+    .inapp-helper-text strong {
+      display: block;
+      margin-bottom: 4px;
+      font-family: var(--font-brand);
+      font-size: 1.04rem;
+    }
+
+    .inapp-helper-text span {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .copy-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .url-pill {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+
+    /* ---------- FAQ ---------- */
+    .faq-list {
+      display: grid;
+      gap: 12px;
+      max-width: 780px;
+    }
+
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0 24px;
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item[open] {
+      border-color: var(--muted);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 20px 0;
+      font-family: var(--font-brand);
+      font-weight: 600;
+      font-size: 1.08rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary svg {
+      width: 20px;
+      height: 20px;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: transform 0.25s var(--ease-out);
+    }
+
+    .faq-item[open] summary svg {
+      transform: rotate(45deg);
+      color: var(--accent-text);
+    }
+
+    .faq-body {
+      padding: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.68;
+      max-width: 68ch;
+    }
+
+    .faq-body p {
+      margin: 0;
+    }
+
+    /* ---------- Author & Support Split ---------- */
+    .author-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-card);
+      padding: 36px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 32px;
+      align-items: center;
+    }
+
+    .author-avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      background: var(--accent-soft);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-brand);
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--accent-text);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .author-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .author-info h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-brand);
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+
+    .author-info p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      max-width: 60ch;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .contact-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      text-decoration: none;
+      font-size: 0.93rem;
+      font-weight: 500;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .contact-chip:hover {
+      border-color: var(--muted);
+      background: var(--surface);
+    }
+
+    .contact-chip svg {
+      width: 16px;
+      height: 16px;
+      color: var(--accent-text);
+    }
+
+    /* ---------- Support / Donate ---------- */
+    .support-card {
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: 20px;
+      padding: 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) auto;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .support-copy h2 {
+      margin: 0 0 14px;
+      font-family: var(--font-brand);
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.22;
+    }
+
+    .support-copy p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      max-width: 52ch;
+    }
+
+    .bank-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .bank-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.96rem;
+    }
+
+    .bank-row .label {
+      color: var(--muted);
+    }
+
+    .bank-row .value {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bank-acct-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qr-frame {
+      background: #FFFFFF;
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid #E5E0D5;
+      width: 212px;
+      height: 212px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .qr-caption {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ---------- Footer ---------- */
+    .site-footer {
+      border-top: 1px solid var(--line);
+      padding: 40px 0 48px;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-toast);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+    }
+
+    .toast.is-shown {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ---------- Scroll Reveal ---------- */
+    [data-reveal] {
+      transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out);
+    }
+
+    .js-ready [data-reveal="pending"] {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    .js-ready [data-reveal="visible"] {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    @keyframes mic-wave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .js-ready [data-reveal="pending"] {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding: 44px 0 68px;
+      }
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 44px;
+      }
+      .hero-copy {
+        text-align: left;
+      }
+      .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+      .install-layout {
+        grid-template-columns: 1fr;
+      }
+      .support-card {
+        grid-template-columns: 1fr;
+        padding: 28px;
+      }
+      .qr-wrap {
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 18px;
+      }
+      .header-cta-label {
+        display: none;
+      }
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      section.section {
+        padding: 60px 0;
+      }
+      .hero-cta .btn {
+        width: 100%;
+      }
+      .install-panel {
+        padding: 22px 18px;
+      }
+      .author-card {
+        grid-template-columns: 1fr;
+        padding: 24px 20px;
+        gap: 20px;
+      }
+      .author-avatar {
+        width: 88px;
+        height: 88px;
+        border-radius: 22px;
+        font-size: 2rem;
+      }
+      .support-card {
+        padding: 24px 18px;
+        gap: 28px;
+      }
+      .qr-wrap {
+        align-items: center;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="CueCam - Trang chủ">
+        <svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" rx="112" fill="#0d0f12"/>
+          <rect x="96" y="150" width="240" height="212" rx="36" fill="none" stroke="#e9e6df" stroke-width="28"/>
+          <path d="M336 220l84-48v168l-84-48z" fill="#e9e6df"/>
+          <rect x="138" y="206" width="156" height="22" rx="11" fill="#ffb547"/>
+          <rect x="138" y="252" width="110" height="22" rx="11" fill="#e9e6df" opacity=".55"/>
+          <rect x="138" y="298" width="132" height="22" rx="11" fill="#e9e6df" opacity=".3"/>
+        </svg>
+        <span>CueCam</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#tinh-nang">Tính năng</a>
+        <a href="#cach-dung">Cách dùng</a>
+        <a href="#cai-dat">Cài đặt</a>
+        <a href="#hoi-dap">Hỏi đáp</a>
+        <a href="#tac-gia">Tác giả</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Đổi giao diện sáng hoặc tối" title="Đổi giao diện sáng / tối">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="19" height="19" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="19" height="19" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="https://vanhoa2191.github.io/cue-cam/" target="_blank" rel="noopener">
+          <span>Mở ứng dụng</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7M7 7h10v10"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner tự hiện khi người dùng mở link từ Zalo / Facebook / TikTok -->
+  <div class="inapp-banner" id="inappBanner" role="region" aria-label="Hướng dẫn mở bằng trình duyệt">
+    <div class="container inapp-inner">
+      <div class="inapp-msg">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="M12 8v4m0 4h.01"></path>
+        </svg>
+        <span>Bạn đang mở trong Zalo hoặc Facebook. Hãy mở bằng Chrome hoặc Safari để dùng được micro và camera nhé.</span>
+      </div>
+      <button class="btn btn-sm" type="button" data-copy-url="https://vanhoa2191.github.io/cue-cam/">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        <span>Chép đường dẫn</span>
+      </button>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- 1. HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>Nói tự nhiên, chữ tự chạy theo giọng bạn.</h1>
+          <p class="hero-lead">
+            <strong>CueCam</strong> là máy nhắc chữ miễn phí chạy ngay trên điện thoại và máy tính. Chữ nằm sát ống kính để bạn nhìn thẳng vào camera, đọc trôi chảy như đang trò chuyện mà không cần học thuộc lòng.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="https://vanhoa2191.github.io/cue-cam/" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+              </svg>
+              <span>Mở ứng dụng</span>
+            </a>
+            <a class="btn" href="https://github.com/vanhoa2191/cue-cam/releases/latest/download/CueCam.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+              </svg>
+              <span>Tải cho Android</span>
+            </a>
+          </div>
+
+          <ul class="hero-facts">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Miễn phí hoàn toàn</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Không cần tài khoản</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Kịch bản nằm riêng trên máy bạn</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Mockup điện thoại đang quay video có chữ nhắc -->
+        <div class="hero-visual">
+          <div class="phone-frame" role="img" aria-label="Mô phỏng màn hình điện thoại đang quay video bằng CueCam với chữ nhắc chạy theo giọng nói ở phần trên sát ống kính">
+            <div class="phone-screen">
+              <div class="phone-notch" aria-hidden="true"><span class="phone-lens"></span></div>
+
+              <div class="phone-top">
+                <span class="rec-pill"><span class="rec-dot"></span>REC <span id="mockTimer">00:18</span></span>
+                <span class="voice-pill">Theo giọng nói</span>
+              </div>
+
+              <div class="prompter-stage">
+                <div class="read-guide" aria-hidden="true"></div>
+                <div class="prompter-lines" id="mockLines"></div>
+                <div class="prompter-fade" aria-hidden="true"></div>
+              </div>
+
+              <div class="viewfinder-lower">
+                <div class="mic-strip">
+                  <span>Micro đang nghe rõ</span>
+                  <span class="mic-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="cam-controls">
+                  <button class="cam-mini-btn" id="mockToggle" type="button" aria-label="Tạm dừng hoặc chạy thử chữ nhắc">
+                    <svg id="mockPauseIcon" viewBox="0 0 24 24" fill="currentColor" width="15" height="15" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+                    <svg id="mockPlayIcon" viewBox="0 0 24 24" fill="currentColor" width="15" height="15" style="display:none" aria-hidden="true"><polygon points="7 4 19 12 7 20 7 4"></polygon></svg>
+                  </button>
+                  <div class="cam-shutter" aria-hidden="true"><div class="cam-shutter-core"></div></div>
+                  <div class="cam-mini-btn" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+                      <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                      <path d="M3 3v5h5"></path>
+                      <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                      <path d="M16 16h5v5"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TÍNH NĂNG NỔI BẬT -->
+    <section class="section" id="tinh-nang">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2>Mọi thứ bạn cần để quay một mạch</h2>
+          <p>Gọn nhẹ, dễ dùng ngay từ lần đầu mở lên, tập trung vào việc giúp bạn nói trôi chảy trước ống kính.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+              </svg>
+            </div>
+            <h3>Chữ tự cuộn theo giọng nói</h3>
+            <p>Bạn nói nhanh chữ chạy nhanh, bạn dừng lại lấy hơi chữ cũng chờ theo, không còn cảnh đuổi theo màn hình.</p>
+          </article>
+
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="14" height="12" rx="2.5"></rect>
+                <path d="M16 10l6-3.5v11L16 14z"></path>
+              </svg>
+            </div>
+            <h3>Quay video ngay trên màn hình</h3>
+            <p>Dùng camera trước hoặc sau đều được. Chữ nhắc nằm gọn ở nửa trên màn hình, sát ống kính để ánh mắt luôn tự nhiên.</p>
+          </article>
+
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"></path>
+                <path d="M19 16l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z"></path>
+              </svg>
+            </div>
+            <h3>Làm đẹp và xoá phông nhẹ</h3>
+            <p>Làm sáng gương mặt và làm mờ hậu cảnh ngay lúc quay để khung hình gọn gàng hơn dù bạn quay ở nhà.</p>
+          </article>
+
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"></path>
+                <path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+              </svg>
+            </div>
+            <h3>Hỗ trợ micro rời, lọc tiếng ồn</h3>
+            <p>Cắm mic cài áo, tai nghe hay mic thu âm để chọn đúng nguồn tiếng, kèm chế độ lọc tạp âm giúp giọng trong rõ.</p>
+          </article>
+
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="13" y2="17"></line>
+              </svg>
+            </div>
+            <h3>Dán hoặc nhập kịch bản có sẵn</h3>
+            <p>Dán thẳng đoạn văn bản hoặc mở nhanh từ tệp PDF, Word (.docx), TXT và Markdown có sẵn trên máy của bạn.</p>
+          </article>
+
+          <article class="feature-card" data-reveal>
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="2" y1="14" x2="6" y2="14"></line>
+                <line x1="10" y1="8" x2="14" y2="8"></line>
+                <line x1="18" y1="16" x2="22" y2="16"></line>
+              </svg>
+            </div>
+            <h3>Tuỳ chỉnh cỡ chữ, tốc độ, lật gương</h3>
+            <p>Chỉnh cỡ chữ to nhỏ, vị trí dòng đọc, tốc độ cuộn tay hoặc lật gương ngang khi dùng với kính phản chiếu.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. CÁCH HOẠT ĐỘNG -->
+    <section class="section" id="cach-dung">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2>Bắt đầu chỉ trong ba bước</h2>
+          <p>Không phải thiết lập rườm rà. Mở lên là quay được ngay.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card" data-reveal>
+            <div class="step-num">01</div>
+            <h3>Dán kịch bản</h3>
+            <p>Dán nội dung bạn muốn nói vào khung soạn thảo, hoặc chọn tệp PDF, Word, TXT có sẵn trong máy.</p>
+          </article>
+
+          <article class="step-card" data-reveal>
+            <div class="step-num">02</div>
+            <h3>Bấm quay</h3>
+            <p>Chọn khung hình dọc hay ngang, căn chỉnh cỡ chữ dễ nhìn nhất rồi nhấn nút bắt đầu quay.</p>
+          </article>
+
+          <article class="step-card" data-reveal>
+            <div class="step-num">03</div>
+            <h3>Nói, chữ tự chạy</h3>
+            <p>Cứ nói theo nhịp của bạn. CueCam lắng nghe và cuộn từng dòng chữ khớp theo đúng lời bạn đọc.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TẢI VÀ CÀI ĐẶT -->
+    <section class="section" id="cai-dat">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2>Tải và cài đặt theo thiết bị của bạn</h2>
+          <p>Trang đã tự chọn sẵn hướng dẫn phù hợp với máy bạn đang dùng. Bạn cũng có thể bấm chuyển để xem cho máy khác.</p>
+        </div>
+
+        <div class="install-tabs" role="tablist" aria-label="Chọn thiết bị cài đặt">
+          <button class="tab-btn" id="tab-android" role="tab" type="button" aria-selected="false" aria-controls="panel-android" data-device="android">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="3" width="12" height="18" rx="2.5"></rect>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span>Android</span>
+            <span class="device-badge">Thiết bị của bạn</span>
+          </button>
+
+          <button class="tab-btn" id="tab-ios" role="tab" type="button" aria-selected="false" aria-controls="panel-ios" data-device="ios">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="2.5" width="12" height="19" rx="3"></rect>
+              <line x1="10" y1="5.5" x2="14" y2="5.5"></line>
+            </svg>
+            <span>iPhone / iPad</span>
+            <span class="device-badge">Thiết bị của bạn</span>
+          </button>
+
+          <button class="tab-btn" id="tab-desktop" role="tab" type="button" aria-selected="false" aria-controls="panel-desktop" data-device="desktop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+              <line x1="2" y1="20" x2="22" y2="20"></line>
+            </svg>
+            <span>Máy tính</span>
+            <span class="device-badge">Thiết bị của bạn</span>
+          </button>
+        </div>
+
+        <!-- Panel Android -->
+        <div class="install-panel" id="panel-android" role="tabpanel" aria-labelledby="tab-android">
+          <div class="install-layout">
+            <div>
+              <h3>Cài bằng tệp cài đặt cho Android</h3>
+              <ol class="install-list">
+                <li>Nhấn nút <strong>Tải cho Android</strong> bên dưới để tải tệp <code>CueCam.apk</code> về máy.</li>
+                <li>Mở tệp vừa tải. Nếu máy hỏi quyền, chọn <strong>Cài đặt</strong> và bật <strong>Cho phép từ nguồn này</strong> (nguồn không xác định).</li>
+                <li>Mở CueCam từ màn hình chính và cho phép quyền camera, micro ở lần đầu tiên.</li>
+              </ol>
+              <div style="margin-top:20px; display:flex; flex-wrap:wrap; gap:10px;">
+                <a class="btn btn-primary" href="https://github.com/vanhoa2191/cue-cam/releases/latest/download/CueCam.apk">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+                  </svg>
+                  <span>Tải cho Android (APK)</span>
+                </a>
+                <a class="btn" href="https://vanhoa2191.github.io/cue-cam/" target="_blank" rel="noopener">Mở trên trình duyệt</a>
+              </div>
+            </div>
+
+            <div class="install-alt">
+              <h4>Hoặc cài nhanh từ Chrome</h4>
+              <p>Nếu bạn không muốn tải tệp APK, chỉ cần mở CueCam bằng trình duyệt <strong>Chrome</strong>:</p>
+              <p>Chạm biểu tượng <strong>⋮</strong> (góc trên bên phải) → chọn <strong>Cài đặt ứng dụng</strong> (hoặc <strong>Thêm vào màn hình chính</strong>). Biểu tượng CueCam sẽ xuất hiện như một app bình thường.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel iOS -->
+        <div class="install-panel" id="panel-ios" role="tabpanel" aria-labelledby="tab-ios">
+          <div class="install-layout">
+            <div>
+              <h3>Thêm CueCam vào màn hình chính iPhone / iPad</h3>
+              <ol class="install-list">
+                <li>Mở đường dẫn <strong>CueCam</strong> bằng trình duyệt <strong>Safari</strong> (không dùng trình duyệt trong Zalo hay Facebook).</li>
+                <li>Chạm nút <strong>Chia sẻ</strong> (ô vuông có mũi tên hướng lên) ở thanh dưới cùng.</li>
+                <li>Chọn <strong>Thêm vào MH chính</strong> rồi bấm <strong>Thêm</strong> ở góc trên.</li>
+                <li>Khi mở app lần đầu, bấm <strong>Cho phép</strong> sử dụng micro và camera.</li>
+              </ol>
+              <div style="margin-top:20px;">
+                <a class="btn btn-primary" href="https://vanhoa2191.github.io/cue-cam/" target="_blank" rel="noopener">Mở CueCam trong Safari</a>
+              </div>
+            </div>
+
+            <div class="install-alt">
+              <h4>Mẹo để chữ chạy theo giọng nói trên iPhone</h4>
+              <p>Vào <strong>Cài đặt</strong> của iPhone → <strong>Cài đặt chung</strong> → <strong>Bàn phím</strong> → bật mục <strong>Bật đọc chính tả</strong> và chọn tiếng Việt.</p>
+              <p>Nếu máy đang tắt đọc chính tả, bạn vẫn có thể chọn chế độ tự cuộn theo nhịp đọc đều rất mượt.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Desktop -->
+        <div class="install-panel" id="panel-desktop" role="tabpanel" aria-labelledby="tab-desktop">
+          <div class="install-layout">
+            <div>
+              <h3>Dùng ngay trên máy tính</h3>
+              <ol class="install-list">
+                <li>Mở CueCam bằng trình duyệt <strong>Google Chrome</strong> hoặc <strong>Microsoft Edge</strong> để tính năng nhận giọng nói tiếng Việt hoạt động chuẩn nhất.</li>
+                <li>Nhấn biểu tượng <strong>Cài đặt</strong> (hình màn hình có mũi tên) ở phía bên phải thanh địa chỉ nếu bạn muốn đưa CueCam ra ngoài màn hình máy tính như một phần mềm riêng.</li>
+                <li>Cắm webcam và micro rời nếu cần, rồi bấm quay ngay trên màn hình lớn.</li>
+              </ol>
+              <div style="margin-top:20px;">
+                <a class="btn btn-primary" href="https://vanhoa2191.github.io/cue-cam/" target="_blank" rel="noopener">Mở CueCam ngay</a>
+              </div>
+            </div>
+
+            <div class="install-alt">
+              <h4>Gợi ý khi quay bằng máy tính</h4>
+              <p>Đặt cửa sổ CueCam ở sát cạnh trên màn hình, ngay dưới camera của laptop hoặc webcam rời để mắt nhìn thẳng tự nhiên.</p>
+              <p>Bạn có thể dùng phím cách để tạm dừng hoặc bấm nút chuyển đoạn từ xa bằng điều khiển trình chiếu.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nhắc mở ngoài Zalo / Facebook -->
+        <div class="inapp-helper" id="inappHelper">
+          <div class="inapp-helper-text">
+            <strong>Đang mở từ Zalo hoặc Facebook?</strong>
+            <span>Trình duyệt có sẵn bên trong Zalo và Facebook thường chặn camera và micro. Bạn hãy bấm chép đường dẫn rồi dán mở bằng <strong>Chrome</strong> (Android) hoặc <strong>Safari</strong> (iPhone).</span>
+          </div>
+          <div class="copy-box">
+            <span class="url-pill">vanhoa2191.github.io/cue-cam</span>
+            <button class="btn btn-sm" type="button" data-copy-url="https://vanhoa2191.github.io/cue-cam/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Chép đường dẫn</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CÂU HỎI THƯỜNG GẶP -->
+    <section class="section" id="hoi-dap">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2>Câu hỏi thường gặp</h2>
+          <p>Những thắc mắc phổ biến nhất trước khi bạn bắt đầu quay video đầu tiên.</p>
+        </div>
+
+        <div class="faq-list" data-reveal>
+          <details class="faq-item" open>
+            <summary>
+              <span>CueCam có miễn phí không?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Có. CueCam hoàn toàn miễn phí, không giới hạn độ dài kịch bản, không đóng dấu logo lên video của bạn và cũng không có gói trả phí ẩn.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Có cần tạo tài khoản hay đăng nhập không?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Không cần. Bạn chỉ việc mở ứng dụng, dán kịch bản vào và bấm quay ngay, không cần nhập email hay mật khẩu.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Kịch bản và video của tôi có được gửi đi đâu không?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Không. Toàn bộ kịch bản, đoạn quay thử và video của bạn chỉ nằm ngay trên chiếc điện thoại hoặc máy tính bạn đang cầm. Ứng dụng không có máy chủ thu thập dữ liệu của người dùng.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Vì sao iPhone không có tệp cài đặt riêng như Android?</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </summary>
+            <div class="faq-body">
+              <p>Apple không cho phép cài trực tiếp tệp từ ngoài App Store như Android. Tuy vậy, khi bạn mở CueCam bằng Safari rồi chọn <strong>Thêm vào MH chính</strong>, biểu tượng CueCam vẫn nằm ngoài màn hình chính và chạy toàn màn hình mượt mà như một ứng dụng bình thường.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. VỀ TÁC GIẢ -->
+    <section class="section" id="tac-gia">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <h2>Về tác giả</h2>
+        </div>
+
+        <article class="author-card" data-reveal>
+          <div class="author-avatar" aria-label="Ảnh tác giả Hoà">
+            <!-- Thay ảnh tác giả tại đây: xoá chữ H và bỏ chú thích thẻ img bên dưới -->
+            <!-- <img src="author.jpg" alt="Ảnh chân dung Hoà"> -->
+            <span>H</span>
+          </div>
+
+          <div class="author-info">
+            <h3>Mình là Hoà</h3>
+            <p>
+              Mình tự làm CueCam vì chính mình cũng hay quay video chia sẻ mỗi ngày và cần một công cụ nhắc chữ nhẹ nhàng, nói tới đâu chữ chạy tới đó, không quảng cáo và không thu phí. Nếu bạn dùng thấy hữu ích hoặc muốn góp ý thêm tính năng mới, cứ nhắn cho mình nhé.
+            </p>
+
+            <div class="contact-links">
+              <a class="contact-chip" href="https://zalo.me/0334339341" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span>Zalo: 0334 339 341</span>
+              </a>
+
+              <a class="contact-chip" href="tel:0334339341">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <span>Gọi trực tiếp</span>
+              </a>
+
+              <a class="contact-chip" href="https://github.com/vanhoa2191/cue-cam" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                </svg>
+                <span>GitHub</span>
+              </a>
+
+              <!-- Điền link Facebook và YouTube của Hoà vào 2 thẻ a bên dưới -->
+              <a class="contact-chip" href="#tac-gia" title="Điền đường dẫn Facebook của bạn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                </svg>
+                <span>Facebook [điền link]</span>
+              </a>
+
+              <a class="contact-chip" href="#tac-gia" title="Điền đường dẫn YouTube của bạn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
+                  <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+                </svg>
+                <span>YouTube [điền link]</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7. ỦNG HỘ TÁC GIẢ -->
+    <section class="section" id="ung-ho">
+      <div class="container">
+        <div class="support-card" data-reveal>
+          <div class="support-copy">
+            <h2>Ủng hộ CueCam tiếp tục miễn phí</h2>
+            <p>
+              CueCam không bán gói cước và không gắn quảng cáo. Nếu ứng dụng giúp những buổi quay của bạn nhẹ nhàng hơn, một ly cà phê nhỏ từ bạn sẽ là động lực rất lớn để mình tiếp tục chăm chút và cập nhật app mỗi ngày. Cảm ơn bạn thật nhiều!
+            </p>
+
+            <div class="bank-box">
+              <div class="bank-row">
+                <span class="label">Ngân hàng</span>
+                <span class="value">MB Bank</span>
+              </div>
+              <div class="bank-row">
+                <span class="label">Chủ tài khoản</span>
+                <span class="value">NGUYEN VAN HOA</span>
+              </div>
+              <div class="bank-row">
+                <span class="label">Số tài khoản</span>
+                <span class="bank-acct-group">
+                  <span class="value" style="font-size:1.08rem;">131913131</span>
+                  <button class="btn btn-sm" type="button" data-copy-text="131913131" data-copy-label="Đã chép số tài khoản 131913131">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>Chép số tài khoản</span>
+                  </button>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="qr-wrap">
+            <div class="qr-frame" role="img" aria-label="Mã VietQR chuyển khoản MB Bank số tài khoản 131913131 chủ tài khoản NGUYEN VAN HOA">
+              <!-- Mã VietQR thật của CueCam (có thể thay bằng ảnh PNG riêng nếu muốn) -->
+              <svg viewBox="0 0 41 41" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM11,2H12V3H11zM13,2H14V3H13zM15,2H16V3H15zM17,2H18V3H17zM18,2H19V3H18zM22,2H23V3H22zM24,2H25V3H24zM25,2H26V3H25zM28,2H29V3H28zM29,2H30V3H29zM32,2H33V3H32zM33,2H34V3H33zM34,2H35V3H34zM35,2H36V3H35zM36,2H37V3H36zM37,2H38V3H37zM38,2H39V3H38zM2,3H3V4H2zM8,3H9V4H8zM10,3H11V4H10zM11,3H12V4H11zM12,3H13V4H12zM13,3H14V4H13zM14,3H15V4H14zM15,3H16V4H15zM16,3H17V4H16zM17,3H18V4H17zM19,3H20V4H19zM20,3H21V4H20zM21,3H22V4H21zM22,3H23V4H22zM23,3H24V4H23zM25,3H26V4H25zM28,3H29V4H28zM30,3H31V4H30zM32,3H33V4H32zM38,3H39V4H38zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM11,4H12V5H11zM14,4H15V5H14zM15,4H16V5H15zM16,4H17V5H16zM17,4H18V5H17zM18,4H19V5H18zM22,4H23V5H22zM24,4H25V5H24zM25,4H26V5H25zM27,4H28V5H27zM28,4H29V5H28zM32,4H33V5H32zM34,4H35V5H34zM35,4H36V5H35zM36,4H37V5H36zM38,4H39V5H38zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM12,5H13V6H12zM13,5H14V6H13zM15,5H16V6H15zM16,5H17V6H16zM17,5H18V6H17zM18,5H19V6H18zM19,5H20V6H19zM20,5H21V6H20zM21,5H22V6H21zM22,5H23V6H22zM24,5H25V6H24zM25,5H26V6H25zM26,5H27V6H26zM30,5H31V6H30zM32,5H33V6H32zM34,5H35V6H34zM35,5H36V6H35zM36,5H37V6H36zM38,5H39V6H38zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM10,6H11V7H10zM11,6H12V7H11zM13,6H14V7H13zM14,6H15V7H14zM15,6H16V7H15zM16,6H17V7H16zM17,6H18V7H17zM19,6H20V7H19zM21,6H22V7H21zM22,6H23V7H22zM26,6H27V7H26zM30,6H31V7H30zM32,6H33V7H32zM34,6H35V7H34zM35,6H36V7H35zM36,6H37V7H36zM38,6H39V7H38zM2,7H3V8H2zM8,7H9V8H8zM11,7H12V8H11zM12,7H13V8H12zM14,7H15V8H14zM15,7H16V8H15zM18,7H19V8H18zM20,7H21V8H20zM21,7H22V8H21zM22,7H23V8H22zM24,7H25V8H24zM27,7H28V8H27zM28,7H29V8H28zM29,7H30V8H29zM32,7H33V8H32zM38,7H39V8H38zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM22,8H23V9H22zM24,8H25V9H24zM26,8H27V9H26zM28,8H29V9H28zM30,8H31V9H30zM32,8H33V9H32zM33,8H34V9H33zM34,8H35V9H34zM35,8H36V9H35zM36,8H37V9H36zM37,8H38V9H37zM38,8H39V9H38zM12,9H13V10H12zM13,9H14V10H13zM16,9H17V10H16zM17,9H18V10H17zM18,9H19V10H18zM23,9H24V10H23zM26,9H27V10H26zM27,9H28V10H27zM29,9H30V10H29zM2,10H3V11H2zM4,10H5V11H4zM6,10H7V11H6zM8,10H9V11H8zM21,10H22V11H21zM22,10H23V11H22zM24,10H25V11H24zM26,10H27V11H26zM28,10H29V11H28zM30,10H31V11H30zM34,10H35V11H34zM37,10H38V11H37zM2,11H3V12H2zM4,11H5V12H4zM7,11H8V12H7zM10,11H11V12H10zM11,11H12V12H11zM13,11H14V12H13zM14,11H15V12H14zM17,11H18V12H17zM21,11H22V12H21zM22,11H23V12H22zM25,11H26V12H25zM26,11H27V12H26zM29,11H30V12H29zM31,11H32V12H31zM35,11H36V12H35zM36,11H37V12H36zM37,11H38V12H37zM38,11H39V12H38zM2,12H3V13H2zM3,12H4V13H3zM5,12H6V13H5zM6,12H7V13H6zM7,12H8V13H7zM8,12H9V13H8zM9,12H10V13H9zM10,12H11V13H10zM11,12H12V13H11zM14,12H15V13H14zM15,12H16V13H15zM16,12H17V13H16zM20,12H21V13H20zM21,12H22V13H21zM22,12H23V13H22zM25,12H26V13H25zM26,12H27V13H26zM28,12H29V13H28zM32,12H33V13H32zM33,12H34V13H33zM34,12H35V13H34zM35,12H36V13H35zM36,12H37V13H36zM38,12H39V13H38zM2,13H3V14H2zM3,13H4V14H3zM4,13H5V14H4zM6,13H7V14H6zM7,13H8V14H7zM10,13H11V14H10zM11,13H12V14H11zM13,13H14V14H13zM14,13H15V14H14zM15,13H16V14H15zM16,13H17V14H16zM17,13H18V14H17zM19,13H20V14H19zM22,13H23V14H22zM26,13H27V14H26zM27,13H28V14H27zM29,13H30V14H29zM30,13H31V14H30zM31,13H32V14H31zM32,13H33V14H32zM33,13H34V14H33zM35,13H36V14H35zM36,13H37V14H36zM38,13H39V14H38zM2,14H3V15H2zM3,14H4V15H3zM5,14H6V15H5zM7,14H8V15H7zM8,14H9V15H8zM11,14H12V15H11zM13,14H14V15H13zM14,14H15V15H14zM16,14H17V15H16zM18,14H19V15H18zM20,14H21V15H20zM21,14H22V15H21zM22,14H23V15H22zM24,14H25V15H24zM28,14H29V15H28zM29,14H30V15H29zM30,14H31V15H30zM32,14H33V15H32zM33,14H34V15H33zM34,14H35V15H34zM36,14H37V15H36zM38,14H39V15H38zM2,15H3V16H2zM4,15H5V16H4zM5,15H6V16H5zM7,15H8V16H7zM10,15H11V16H10zM11,15H12V16H11zM12,15H13V16H12zM15,15H16V16H15zM19,15H20V16H19zM20,15H21V16H20zM22,15H23V16H22zM23,15H24V16H23zM28,15H29V16H28zM29,15H30V16H29zM31,15H32V16H31zM38,15H39V16H38zM3,16H4V17H3zM6,16H7V17H6zM8,16H9V17H8zM11,16H12V17H11zM12,16H13V17H12zM14,16H15V17H14zM15,16H16V17H15zM18,16H19V17H18zM20,16H21V17H20zM23,16H24V17H23zM26,16H27V17H26zM28,16H29V17H28zM30,16H31V17H30zM34,16H35V17H34zM36,16H37V17H36zM37,16H38V17H37zM38,16H39V17H38zM2,17H3V18H2zM3,17H4V18H3zM4,17H5V18H4zM5,17H6V18H5zM7,17H8V18H7zM9,17H10V18H9zM10,17H11V18H10zM11,17H12V18H11zM18,17H19V18H18zM19,17H20V18H19zM20,17H21V18H20zM21,17H22V18H21zM22,17H23V18H22zM25,17H26V18H25zM27,17H28V18H27zM29,17H30V18H29zM31,17H32V18H31zM32,17H33V18H32zM33,17H34V18H33zM35,17H36V18H35zM37,17H38V18H37zM2,18H3V19H2zM3,18H4V19H3zM5,18H6V19H5zM6,18H7V19H6zM8,18H9V19H8zM9,18H10V19H9zM11,18H12V19H11zM12,18H13V19H12zM13,18H14V19H13zM15,18H16V19H15zM16,18H17V19H16zM18,18H19V19H18zM20,18H21V19H20zM22,18H23V19H22zM24,18H25V19H24zM25,18H26V19H25zM26,18H27V19H26zM27,18H28V19H27zM30,18H31V19H30zM33,18H34V19H33zM34,18H35V19H34zM36,18H37V19H36zM38,18H39V19H38zM2,19H3V20H2zM4,19H5V20H4zM5,19H6V20H5zM6,19H7V20H6zM11,19H12V20H11zM15,19H16V20H15zM17,19H18V20H17zM18,19H19V20H18zM19,19H20V20H19zM20,19H21V20H20zM21,19H22V20H21zM29,19H30V20H29zM31,19H32V20H31zM33,19H34V20H33zM34,19H35V20H34zM35,19H36V20H35zM37,19H38V20H37zM2,20H3V21H2zM5,20H6V21H5zM8,20H9V21H8zM9,20H10V21H9zM10,20H11V21H10zM11,20H12V21H11zM13,20H14V21H13zM17,20H18V21H17zM18,20H19V21H18zM22,20H23V21H22zM24,20H25V21H24zM25,20H26V21H25zM28,20H29V21H28zM30,20H31V21H30zM32,20H33V21H32zM38,20H39V21H38zM2,21H3V22H2zM3,21H4V22H3zM4,21H5V22H4zM6,21H7V22H6zM7,21H8V22H7zM9,21H10V22H9zM15,21H16V22H15zM18,21H19V22H18zM21,21H22V22H21zM23,21H24V22H23zM24,21H25V22H24zM25,21H26V22H25zM26,21H27V22H26zM29,21H30V22H29zM30,21H31V22H30zM31,21H32V22H31zM35,21H36V22H35zM37,21H38V22H37zM2,22H3V23H2zM4,22H5V23H4zM5,22H6V23H5zM7,22H8V23H7zM8,22H9V23H8zM15,22H16V23H15zM17,22H18V23H17zM20,22H21V23H20zM22,22H23V23H22zM24,22H25V23H24zM25,22H26V23H25zM28,22H29V23H28zM30,22H31V23H30zM33,22H34V23H33zM38,22H39V23H38zM2,23H3V24H2zM4,23H5V24H4zM5,23H6V24H5zM6,23H7V24H6zM12,23H13V24H12zM13,23H14V24H13zM14,23H15V24H14zM18,23H19V24H18zM23,23H24V24H23zM28,23H29V24H28zM29,23H30V24H29zM31,23H32V24H31zM32,23H33V24H32zM33,23H34V24H33zM34,23H35V24H34zM35,23H36V24H35zM36,23H37V24H36zM37,23H38V24H37zM2,24H3V25H2zM4,24H5V25H4zM6,24H7V25H6zM7,24H8V25H7zM8,24H9V25H8zM9,24H10V25H9zM10,24H11V25H10zM11,24H12V25H11zM13,24H14V25H13zM15,24H16V25H15zM16,24H17V25H16zM18,24H19V25H18zM19,24H20V25H19zM21,24H22V25H21zM23,24H24V25H23zM25,24H26V25H25zM27,24H28V25H27zM30,24H31V25H30zM32,24H33V25H32zM34,24H35V25H34zM37,24H38V25H37zM38,24H39V25H38zM2,25H3V26H2zM5,25H6V26H5zM7,25H8V26H7zM13,25H14V26H13zM14,25H15V26H14zM15,25H16V26H15zM16,25H17V26H16zM22,25H23V26H22zM25,25H26V26H25zM29,25H30V26H29zM31,25H32V26H31zM32,25H33V26H32zM35,25H36V26H35zM38,25H39V26H38zM4,26H5V27H4zM5,26H6V27H5zM6,26H7V27H6zM8,26H9V27H8zM10,26H11V27H10zM16,26H17V27H16zM22,26H23V27H22zM26,26H27V27H26zM27,26H28V27H27zM28,26H29V27H28zM30,26H31V27H30zM33,26H34V27H33zM34,26H35V27H34zM35,26H36V27H35zM4,27H5V28H4zM5,27H6V28H5zM6,27H7V28H6zM7,27H8V28H7zM10,27H11V28H10zM11,27H12V28H11zM14,27H15V28H14zM17,27H18V28H17zM21,27H22V28H21zM22,27H23V28H22zM23,27H24V28H23zM27,27H28V28H27zM30,27H31V28H30zM31,27H32V28H31zM33,27H34V28H33zM34,27H35V28H34zM35,27H36V28H35zM37,27H38V28H37zM2,28H3V29H2zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM8,28H9V29H8zM9,28H10V29H9zM10,28H11V29H10zM11,28H12V29H11zM12,28H13V29H12zM15,28H16V29H15zM16,28H17V29H16zM21,28H22V29H21zM22,28H23V29H22zM23,28H24V29H23zM26,28H27V29H26zM27,28H28V29H27zM29,28H30V29H29zM30,28H31V29H30zM32,28H33V29H32zM33,28H34V29H33zM34,28H35V29H34zM35,28H36V29H35zM36,28H37V29H36zM38,28H39V29H38zM3,29H4V30H3zM5,29H6V30H5zM7,29H8V30H7zM11,29H12V30H11zM12,29H13V30H12zM14,29H15V30H14zM17,29H18V30H17zM19,29H20V30H19zM21,29H22V30H21zM23,29H24V30H23zM25,29H26V30H25zM26,29H27V30H26zM27,29H28V30H27zM29,29H30V30H29zM30,29H31V30H30zM31,29H32V30H31zM34,29H35V30H34zM2,30H3V31H2zM4,30H5V31H4zM6,30H7V31H6zM7,30H8V31H7zM8,30H9V31H8zM10,30H11V31H10zM11,30H12V31H11zM12,30H13V31H12zM13,30H14V31H13zM16,30H17V31H16zM19,30H20V31H19zM21,30H22V31H21zM22,30H23V31H22zM24,30H25V31H24zM25,30H26V31H25zM26,30H27V31H26zM28,30H29V31H28zM29,30H30V31H29zM30,30H31V31H30zM31,30H32V31H31zM32,30H33V31H32zM33,30H34V31H33zM34,30H35V31H34zM37,30H38V31H37zM38,30H39V31H38zM10,31H11V32H10zM11,31H12V32H11zM14,31H15V32H14zM15,31H16V32H15zM19,31H20V32H19zM20,31H21V32H20zM21,31H22V32H21zM23,31H24V32H23zM25,31H26V32H25zM30,31H31V32H30zM34,31H35V32H34zM37,31H38V32H37zM2,32H3V33H2zM3,32H4V33H3zM4,32H5V33H4zM5,32H6V33H5zM6,32H7V33H6zM7,32H8V33H7zM8,32H9V33H8zM11,32H12V33H11zM14,32H15V33H14zM15,32H16V33H15zM18,32H19V33H18zM20,32H21V33H20zM23,32H24V33H23zM26,32H27V33H26zM30,32H31V33H30zM32,32H33V33H32zM34,32H35V33H34zM36,32H37V33H36zM37,32H38V33H37zM38,32H39V33H38zM2,33H3V34H2zM8,33H9V34H8zM11,33H12V34H11zM14,33H15V34H14zM16,33H17V34H16zM17,33H18V34H17zM19,33H20V34H19zM20,33H21V34H20zM21,33H22V34H21zM26,33H27V34H26zM30,33H31V34H30zM34,33H35V34H34zM36,33H37V34H36zM37,33H38V34H37zM38,33H39V34H38zM2,34H3V35H2zM4,34H5V35H4zM5,34H6V35H5zM6,34H7V35H6zM8,34H9V35H8zM10,34H11V35H10zM11,34H12V35H11zM12,34H13V35H12zM13,34H14V35H13zM15,34H16V35H15zM16,34H17V35H16zM18,34H19V35H18zM20,34H21V35H20zM22,34H23V35H22zM23,34H24V35H23zM26,34H27V35H26zM27,34H28V35H27zM28,34H29V35H28zM30,34H31V35H30zM31,34H32V35H31zM32,34H33V35H32zM33,34H34V35H33zM34,34H35V35H34zM35,34H36V35H35zM36,34H37V35H36zM37,34H38V35H37zM2,35H3V36H2zM4,35H5V36H4zM5,35H6V36H5zM6,35H7V36H6zM8,35H9V36H8zM15,35H16V36H15zM17,35H18V36H17zM18,35H19V36H18zM19,35H20V36H19zM20,35H21V36H20zM26,35H27V36H26zM29,35H30V36H29zM31,35H32V36H31zM32,35H33V36H32zM36,35H37V36H36zM37,35H38V36H37zM2,36H3V37H2zM4,36H5V37H4zM5,36H6V37H5zM6,36H7V37H6zM8,36H9V37H8zM10,36H11V37H10zM11,36H12V37H11zM12,36H13V37H12zM13,36H14V37H13zM14,36H15V37H14zM15,36H16V37H15zM17,36H18V37H17zM18,36H19V37H18zM19,36H20V37H19zM20,36H21V37H20zM23,36H24V37H23zM24,36H25V37H24zM26,36H27V37H26zM28,36H29V37H28zM32,36H33V37H32zM34,36H35V37H34zM36,36H37V37H36zM38,36H39V37H38zM2,37H3V38H2zM8,37H9V38H8zM11,37H12V38H11zM16,37H17V38H16zM18,37H19V38H18zM19,37H20V38H19zM22,37H23V38H22zM23,37H24V38H23zM25,37H26V38H25zM29,37H30V38H29zM32,37H33V38H32zM33,37H34V38H33zM35,37H36V38H35zM36,37H37V38H36zM2,38H3V39H2zM3,38H4V39H3zM4,38H5V39H4zM5,38H6V39H5zM6,38H7V39H6zM7,38H8V39H7zM8,38H9V39H8zM10,38H11V39H10zM12,38H13V39H12zM14,38H15V39H14zM16,38H17V39H16zM17,38H18V39H17zM18,38H19V39H18zM20,38H21V39H20zM22,38H23V39H22zM25,38H26V39H25zM27,38H28V39H27zM28,38H29V39H28zM29,38H30V39H29zM31,38H32V39H31zM32,38H33V39H32zM35,38H36V39H35zM36,38H37V39H36zM38,38H39V39H38z" fill="#000000" fill-rule="nonzero"/>
+              </svg>
+            </div>
+            <span class="qr-caption">Quét mã VietQR bằng app ngân hàng</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 8. FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a href="https://vanhoa2191.github.io/cue-cam/" target="_blank" rel="noopener">Mở ứng dụng</a>
+        <a href="https://github.com/vanhoa2191/cue-cam/releases/latest/download/CueCam.apk">Tải cho Android</a>
+        <a href="#tinh-nang">Tính năng</a>
+        <a href="#cai-dat">Cài đặt</a>
+        <a href="#hoi-dap">Hỏi đáp</a>
+        <a href="#ung-ho">Ủng hộ</a>
+      </div>
+
+      <div class="footer-meta">
+        <span>© 2026 CueCam · Hoà</span>
+        <span>·</span>
+        <span>Phiên bản 1.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      root.classList.add('js-ready');
+
+      /* 1. Chuyển đổi chế độ Sáng / Tối */
+      var themeBtn = document.getElementById('themeToggle');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try {
+            localStorage.setItem('cuecam-landing-theme', next);
+          } catch (e) {}
+        });
+      }
+
+      /* 2. Thông báo Toast */
+      var toastEl = document.getElementById('toast');
+      var toastTimer;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-shown');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('is-shown');
+        }, 2400);
+      }
+
+      /* 3. Chép đường dẫn / Số tài khoản */
+      function copyText(text, message) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(message);
+          }).catch(function () {
+            fallbackCopy(text, message);
+          });
+        } else {
+          fallbackCopy(text, message);
+        }
+      }
+
+      function fallbackCopy(text, message) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(message);
+        } catch (e) {
+          showToast('Bạn hãy chép thủ công nhé.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.querySelectorAll('[data-copy-url]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          copyText(btn.getAttribute('data-copy-url'), 'Đã chép đường dẫn mở CueCam');
+        });
+      });
+
+      document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-copy-text');
+          var lbl = btn.getAttribute('data-copy-label') || ('Đã chép ' + val);
+          copyText(val, lbl);
+        });
+      });
+
+      /* 4. Nhận diện thiết bị & trình duyệt Zalo / Facebook */
+      var ua = navigator.userAgent || '';
+      var isInApp = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Zalo|Line|TikTok|BytedanceWebview/i.test(ua);
+      if (isInApp) {
+        var banner = document.getElementById('inappBanner');
+        var helper = document.getElementById('inappHelper');
+        if (banner) banner.classList.add('is-visible');
+        if (helper) helper.classList.add('is-highlighted');
+      }
+
+      var detectedDevice = 'desktop';
+      if (/Android/i.test(ua)) {
+        detectedDevice = 'android';
+      } else if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        detectedDevice = 'ios';
+      }
+
+      var tabButtons = document.querySelectorAll('.tab-btn');
+      var tabPanels = document.querySelectorAll('.install-panel');
+
+      function selectDeviceTab(device) {
+        tabButtons.forEach(function (btn) {
+          var active = btn.getAttribute('data-device') === device;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        tabPanels.forEach(function (panel) {
+          var active = panel.id === 'panel-' + device;
+          panel.classList.toggle('is-active', active);
+        });
+      }
+
+      tabButtons.forEach(function (btn) {
+        if (btn.getAttribute('data-device') === detectedDevice) {
+          btn.classList.add('is-detected');
+        }
+        btn.addEventListener('click', function () {
+          selectDeviceTab(btn.getAttribute('data-device'));
+        });
+      });
+      selectDeviceTab(detectedDevice);
+
+      /* 5. Hiệu ứng chữ chạy theo giọng nói trên mockup điện thoại */
+      var linesWrap = document.getElementById('mockLines');
+      var timerLabel = document.getElementById('mockTimer');
+      var toggleBtn = document.getElementById('mockToggle');
+      var pauseIcon = document.getElementById('mockPauseIcon');
+      var playIcon = document.getElementById('mockPlayIcon');
+
+      if (linesWrap) {
+        var sampleText = 'Xin chào mọi người, hôm nay mình chia sẻ cách quay video nói thật trôi chảy ngay từ lần đầu mà không cần học thuộc kịch bản. Bạn chỉ cần nhìn thẳng vào ống kính, chữ sẽ tự cuộn theo nhịp giọng của bạn.';
+        var words = sampleText.split(' ');
+        words.forEach(function (word, i) {
+          var span = document.createElement('span');
+          span.className = 'w';
+          span.textContent = word + (i < words.length - 1 ? ' ' : '');
+          linesWrap.appendChild(span);
+        });
+
+        var wordEls = linesWrap.querySelectorAll('.w');
+        var curIndex = 4;
+        var seconds = 18;
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var isPlaying = !reducedMotion;
+
+        function renderMockState() {
+          wordEls.forEach(function (el, idx) {
+            el.classList.toggle('spoken', idx < curIndex);
+            el.classList.toggle('cur', idx === curIndex);
+          });
+          var activeEl = wordEls[curIndex];
+          if (activeEl) {
+            var targetY = Math.max(0, activeEl.offsetTop - 28);
+            linesWrap.style.transform = 'translateY(-' + targetY + 'px)';
+          }
+        }
+
+        renderMockState();
+
+        var tickCount = 0;
+        setInterval(function () {
+          if (!isPlaying) return;
+          curIndex = (curIndex + 1) % wordEls.length;
+          if (curIndex === 0) {
+            linesWrap.style.transform = 'translateY(0)';
+          }
+          renderMockState();
+
+          tickCount += 1;
+          if (tickCount % 3 === 0 && timerLabel) {
+            seconds = seconds >= 59 ? 12 : seconds + 1;
+            timerLabel.textContent = '00:' + (seconds < 10 ? '0' : '') + seconds;
+          }
+        }, 360);
+
+        if (toggleBtn) {
+          if (!isPlaying) {
+            pauseIcon.style.display = 'none';
+            playIcon.style.display = 'block';
+          }
+          toggleBtn.addEventListener('click', function () {
+            isPlaying = !isPlaying;
+            pauseIcon.style.display = isPlaying ? 'block' : 'none';
+            playIcon.style.display = isPlaying ? 'none' : 'block';
+          });
+        }
+      }
+
+      /* 6. Hiệu ứng xuất hiện nhẹ khi cuộn trang */
+      var revealEls = document.querySelectorAll('[data-reveal]');
+      if ('IntersectionObserver' in window && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        revealEls.forEach(function (el) {
+          el.setAttribute('data-reveal', 'pending');
+        });
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.setAttribute('data-reveal', 'visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+        revealEls.forEach(function (el) { io.observe(el); });
+      } else {
+        revealEls.forEach(function (el) {
+          el.setAttribute('data-reveal', 'visible');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
